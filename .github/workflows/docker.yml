@@ -1,4 +1,4 @@
-name: Docker image GHCR
+name: Docker image GHCR (SHA-1 test)
 
 on:
   push:
@@ -28,6 +28,6 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/tounenout/fullcalendar-planner:${{ github.ref_name }}
+          tags: ghcr.io/tounenout/fullcalendar-planner-sha1:${{ github.ref_name }}
           labels: |
-            org.opencontainers.image.source=https://github.com/tounenout/fullcalendar-planner
+            org.opencontainers.image.source=https://<scrubbed-url-domain>/tounenout/fullcalendar-planner-sha1
