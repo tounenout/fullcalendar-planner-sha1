@@ -1,0 +1,12 @@
+services:
+  fullcalendar-planner:
+    environment:
+      DATA_DIR: /data
+    image: ghcr.io/tounenout/fullcalendar-planner:v1.1.1
+    ports:
+      - '31000:80'
+    pull_policy: always
+    restart: unless-stopped
+    volumes:
+      - /mnt/pool1/FullCalendar/data:/data
+      - /mnt/pool1/FullCalendar/backups:/backups

@@ -1,0 +1,491 @@
+/* FullCalendar Planner 
+ * Feuille COMPLETE pour remplacer src/style.css (aucun fichier correctif requis).
+ * SQLite, éléments du calendrier et données sont indépendants de cette feuille.
+ */
+:root {
+  --page: #e9eef6;
+  --surface: #f3f5f9;
+  --month: #f3f5f9;
+  --day: #ffffff;
+  --weekday: #e5ebf3;
+  --text: #17233c;
+  --muted: #5d6d86;
+  --border: #cbd5e1;
+  --dialog: #ffffff;
+  --input: #ffffff;
+  --secondary: #e9eff8;
+  --primary: #264c9a;
+  --fc-classic-background: var(--month);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --page: #0b1120;
+  --surface: #111827;
+  --month: #111827;
+  --day: #25334a;
+  --weekday: #334155;
+  --text: #e9f0fa;
+  --muted: #b1bfd3;
+  --border: #45494f;
+  --dialog: #1d2b40;
+  --input: #293a52;
+  --secondary: #364960;
+  --primary: #527cd5;
+  --fc-classic-background: var(--month);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.page { max-width: 1520px; margin: auto; padding: 28px clamp(12px, 3vw, 48px); }
+.topbar, .controls, .legend, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.topbar { justify-content: space-between; margin-bottom: 12px; }
+h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.subtitle, .muted { color: var(--muted); margin: 8px 0; }
+.badge {
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 8px 12px;
+  background: var(--secondary);
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 700;
+}
+.legend { gap: 18px; padding: 8px 0; color: var(--muted); font-size: .88rem; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.swatch {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.status { margin: 6px 0 12px; font-size: .86rem; color: #198357; }
+.status-error { color: #e05252; }
+.card {
+  padding: clamp(12px, 2vw, 25px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 12px 35px #07122515;
+}
+
+/* Intérieur de la grille et espaces entre les mois. */
+#calendar {
+  min-height: 400px;
+  background: var(--month) !important;
+  color: var(--text);
+  --fc-classic-background: var(--month);
+}
+#calendar .fc-multimonth,
+#calendar .fc-multimonth-month,
+#calendar .fc-multimonth-header,
+#calendar .fc-multimonth-daygrid,
+#calendar .fc-scrollgrid,
+#calendar .fc-scrollgrid-section,
+#calendar .fc-view-harness,
+#calendar .fc-view,
+#calendar .fc-daygrid-body {
+  background-color: var(--month) !important;
+  color: var(--text);
+}
+#calendar .fc-toolbar-title {
+  color: var(--text) !important;
+  font-size: clamp(1rem, 2vw, 1.55rem);
+}
+#calendar .fc-multimonth-month {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Titres des mois : nos classes sont posées par FullCalendar via
+   singleMonthHeaderClass / singleMonthHeaderInnerClass. */
+#calendar .planner-month-title, #calendar .planner-month-title-inner,
+#calendar .planner-month-title a, #calendar .planner-month-title-inner a {
+  color: #17233c !important;
+}
+:root[data-theme="dark"] #calendar .planner-month-title,
+:root[data-theme="dark"] #calendar .planner-month-title-inner,
+:root[data-theme="dark"] #calendar .planner-month-title a,
+:root[data-theme="dark"] #calendar .planner-month-title-inner a {
+  color: #ffffff !important;
+}
+
+/* Cases datées et personnalisation appliquée en JavaScript. */
+#calendar .planner-day-cell,
+#calendar .planner-day-cell .fc-daygrid-day-frame { min-height: 80px; }
+#calendar .planner-day-cell { background: var(--day) !important; color: var(--text); }
+#calendar .planner-day-cell .fc-daygrid-day-frame { background: transparent !important; }
+#calendar .planner-weekday-header {
+  background: var(--weekday) !important;
+  color: var(--text);
+  font-weight: 700;
+}
+#calendar .planner-colored-day {
+  background: var(--day-custom-bg) !important;
+  color: var(--day-text-color);
+}
+#calendar .planner-colored-day .fc-daygrid-day-number,
+#calendar .planner-colored-day .fc-daygrid-day-top,
+#calendar .planner-colored-day a:not(.fc-event) { color: var(--day-text-color) !important; }
+#calendar .planner-today {
+  background: var(--day-custom-bg, var(--day)) !important;
+  box-shadow: inset 0 0 0 var(--today-border-width, 2px)
+    var(--today-border-color, #3b82f6);
+}
+#calendar .planner-today-number { font-weight: 800 !important; }
+#calendar .planner-day-cell:not(.planner-colored-day) a:not(.fc-event),
+#calendar .fc-more-link { color: var(--text); }
+footer { text-align: center; padding: 22px; color: var(--muted); font-size: .82rem; }
+
+/* Fenêtres de création et Paramètres. */
+dialog {
+  width: min(480px, calc(100% - 24px));
+  max-height: 90%;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--dialog);
+  color: var(--text);
+  box-shadow: 0 20px 60px #07122555;
+}
+#settings-dialog { width: min(550px, calc(100% - 24px)); }
+dialog::backdrop { background: #080f1bb0; }
+dialog form { display: flex; flex-direction: column; gap: 10px; }
+/* V0.9.6.2 : espacement commun aux panneaux des paramètres. */
+#settings-dialog form { gap: 12px; }
+#settings-dialog .settings-section { margin-block: 0; }
+dialog h2 { margin: 0 0 5px; font-size: 1.4rem; }
+dialog h3 { margin: 0 0 6px; font-size: 1.08rem; }
+dialog label { font-weight: 650; }
+dialog input:not([type=color]), dialog select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--input);
+  color: var(--text);
+  font: inherit;
+}
+dialog input[type=color] {
+  width: 60px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--input);
+  cursor: pointer;
+}
+.date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.date-fields > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.settings-section {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: 0; }
+.setting-row select { max-width: 210px; }
+.settings-actions {
+  position: sticky;
+  bottom: -24px;
+  padding: 12px 0;
+  background: var(--dialog);
+  border-top: 1px solid var(--border);
+}
+.actions { justify-content: flex-end; margin-top: 14px; gap: 8px; }
+button { padding: 10px 14px; border-radius: 8px; font: inherit; font-weight: 650; cursor: pointer; }
+.primary { border: 1px solid var(--primary); background: var(--primary); color: #fff; }
+.secondary { border: 1px solid var(--border); background: var(--secondary); color: var(--text); }
+.danger { margin-right: auto; border: 1px solid #c65967; background: #512630; color: #ffe4e7; }
+.error { color: #ea6b75; min-height: 1em; font-size: .85rem; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #83b9ff;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .fc-header-toolbar { flex-direction: column; gap: 12px; }
+  .fc-toolbar-chunk { display: flex; justify-content: center; }
+}
+@media (max-width: 390px) {
+  .date-fields { grid-template-columns: 1fr; }
+  .setting-row { flex-wrap: wrap; }
+  .setting-row select { max-width: 100%; }
+}
+
+
+/* Cases hors mois : sélection par rôle et état ARIA plutôt que classes générées.
+   Les cellules désactivées restent foncées et leur grille est harmonisée. */
+
+
+/* V0.5.10 : une teinte unique, gris anthracite neutre, pour la grille.
+   Cible les cellules de FullCalendar v7 via leur role accessible.
+   Les cellules sans date sont incluses, sans toucher au cadre du jour actuel. */
+:root[data-theme="dark"] #calendar [role="cell"],
+:root[data-theme="dark"] #calendar [role="columnheader"],
+:root[data-theme="dark"] #calendar [role="rowheader"] {
+  border-color: #45494f !important;
+}
+:root[data-theme="dark"] #calendar [role="cell"][aria-disabled="true"] {
+  background-color: #111827 !important;
+  border-color: #45494f !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Correction ciblée : bordure basse des lignes de semaine, observée dans Edge.
+   Ne modifie pas les traits verticaux validés. */
+:root[data-theme="dark"] #calendar [role="row"][aria-label^="Semaine "] {
+  border-bottom-color: #45494f !important;
+}
+
+/* Cadre extérieur du mois : sélecteur identifié dans Edge.
+   Exclut les cellules pour préserver le quadrillage intérieur. */
+:root[data-theme="dark"] #calendar .fc-classic-C1x.fc-classic-wsy.fc-Xt:not([role="cell"]):not([role="row"]) {
+  border-color: #626872 !important;
+}
+
+/* Séparateur sous L / M / M / J / V / S / D : gris du quadrillage. */
+:root[data-theme="dark"] #calendar .fc-classic-zi1.fc-classic-C1x {
+  border-color: #45494f !important;
+}
+
+/* V0.6.0 : gestion des types dans les paramètres. */
+.category-row { display:grid; grid-template-columns:minmax(100px,1fr) 60px auto auto; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
+.category-row input[type="text"], .category-create input[type="text"] { min-width:0; width:100%; padding:9px; border:1px solid var(--border); border-radius:8px; background:var(--input); color:var(--text); font:inherit; }
+.category-row button { padding:8px; font-size:.82rem; }
+.category-row button:disabled { opacity:.45; cursor:not-allowed; }
+.category-create { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px; }
+.category-create label { flex-basis:100%; }
+.category-create input[type="text"] { flex:1 1 140px; }
+@media(max-width:480px) { .category-row { grid-template-columns:minmax(0,1fr) 56px; } .category-row button { width:100%; } }
+
+/* V0.9.6.2 : le paragraphe d'erreur est entre les panneaux
+   Types d'evenements et Priorite des couleurs dans index.html.
+   Ne pas reserver d'espace lorsqu'il n'y a aucune erreur. */
+#settings-dialog #settings-error:empty { display: none; }
+#settings-dialog #settings-error:not(:empty) { margin-block: 0; }
+
+/* V0.9.6.4 : ajout de type sur la même grille que les types existants. */
+#settings-dialog .category-row,
+#settings-dialog .category-create {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px 76px 76px;
+  gap: 8px;
+  align-items: center;
+}
+#settings-dialog .category-create { margin-top: 14px; }
+#settings-dialog .category-create #category-new-name { min-width: 0; width: 100%; }
+#settings-dialog .category-create #category-new-color,
+#settings-dialog .category-row input[type="color"] { width: 54px; }
+#settings-dialog .category-create #category-add,
+#settings-dialog .category-row button { width: 100%; min-width: 0; padding: 8px 3px; font-size: .82rem; }
+#settings-dialog .category-create-spacer { display: block; }
+@media (max-width: 480px) {
+  #settings-dialog .category-row,
+  #settings-dialog .category-create { grid-template-columns: minmax(0,1fr) 56px; }
+  #settings-dialog .category-create-spacer { display: none; }
+}
+
+/* V0.9.7 : sauvegardes intégrées */
+#backup-panel .setting-row input[type="number"] { max-width: 120px; }
+#backup-panel .backup-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+#backup-panel [hidden] { display:none !important; }
+#backup-panel #backup-error:empty { display:none; }
+
+/* V0.9.7.3 : enregistrement unique */
+#settings-dialog .category-row { grid-template-columns: minmax(0,1fr) 54px 100px; }
+#settings-dialog .category-row button { width:100%; }
+@media(max-width:480px){#settings-dialog .category-row{grid-template-columns:minmax(0,1fr) 56px;} }
+
+/* V0.9.7.6 : retouche type evenement */
+#settings-dialog #event-colors .category-row,
+#settings-dialog .category-create {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px 90px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Supprimer uniquement les traits entre les types existants. */
+#settings-dialog #event-colors .category-row {
+  border-bottom: 0;
+  padding: 5px 0;
+}
+
+/* Conserver un seul trait, entre la liste et l'ajout. */
+#settings-dialog .category-create {
+  border-top: 1px solid var(--border);
+  margin-top: 9px;
+  padding-top: 11px;
+}
+
+#settings-dialog .category-create #category-new-name,
+#settings-dialog #event-colors .category-row input[type="text"] {
+  width: 100%;
+  min-width: 0;
+}
+#settings-dialog .category-create #category-new-color,
+#settings-dialog #event-colors .category-row input[type="color"] {
+  width: 54px;
+}
+#settings-dialog .category-create #category-add,
+#settings-dialog #event-colors .category-row button {
+  width: 100%;
+  min-width: 0;
+}
+/* L'espaceur HTML ne doit pas occuper une colonne. */
+#settings-dialog .category-create-spacer { display: none; }
+
+/* Ne pas reserver une ligne vide pour les messages d'erreur. */
+#settings-dialog #category-error:empty { display: none; }
+#settings-dialog #category-error:not(:empty) { margin: 6px 0 0; }
+
+/* Reduire le vide au bas du panneau, sans toucher aux autres sections. */
+#settings-dialog .settings-section:has(#event-colors) { padding-bottom: 10px; }
+#settings-dialog .settings-section:has(#event-colors) .category-create { margin-bottom: 0; }
+
+/* Sur petits ecrans, conserver les trois colonnes en les comprimant. */
+@media (max-width: 480px) {
+  #settings-dialog #event-colors .category-row,
+  #settings-dialog .category-create {
+    grid-template-columns: minmax(0, 1fr) 48px minmax(72px, 90px);
+    gap: 6px;
+  }
+  #settings-dialog .category-create #category-new-color,
+  #settings-dialog #event-colors .category-row input[type="color"] { width: 48px; }
+}
+
+/* V0.9.7.7 - Sauvegardes SQLite : dimensions et alignement */
+#settings-dialog #backup-panel .setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 188px;
+  gap: 12px;
+  align-items: center;
+}
+#settings-dialog #backup-panel .setting-row select,
+#settings-dialog #backup-panel .setting-row input[type="number"] {
+  box-sizing: border-box;
+  width: 188px;
+  max-width: 100%;
+  min-height: 40px;
+  justify-self: end;
+}
+#settings-dialog #backup-panel .backup-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+#settings-dialog #backup-panel #backup-now {
+  box-sizing: border-box;
+  width: 188px;
+  max-width: 100%;
+  min-height: 40px;
+}
+#settings-dialog #backup-panel #backup-status {
+  white-space: pre-line;
+  line-height: 1.55;
+}
+@media (max-width: 390px) {
+  #settings-dialog #backup-panel .setting-row {
+    grid-template-columns: minmax(0, 1fr) minmax(105px, 45%);
+    gap: 8px;
+  }
+  #settings-dialog #backup-panel .setting-row select,
+  #settings-dialog #backup-panel .setting-row input[type="number"] {
+    width: 100%;
+  }
+}
+
+/* V0.9.7.8 - Cadre aujourd'hui : couleur et epaisseur sur une ligne */
+#settings-dialog .today-border-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+#settings-dialog .today-border-controls #today-border-width {
+  width: 100px;
+  min-width: 0;
+  padding: 9px;
+}
+#settings-dialog .today-border-controls #today-border-color {
+  width: 54px;
+  flex: 0 0 54px;
+  height: 40px;
+}
+/* Supprimer le separateur sous la derniere ligne du panneau Systeme. */
+#settings-dialog .settings-section .today-border-row {
+  border-bottom: 0;
+}
+@media (max-width: 390px) {
+  #settings-dialog .today-border-controls #today-border-width { width: 80px; }
+  #settings-dialog .today-border-controls #today-border-color { width: 48px; flex-basis: 48px; }
+}
+
+/* V0.9.7.9 - Systeme : colonne de commandes de largeur identique */
+#settings-dialog .settings-section:has(#theme-mode) .setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 188px;
+  gap: 12px;
+  align-items: center;
+}
+#settings-dialog .settings-section:has(#theme-mode) #theme-mode {
+  width: 188px;
+  max-width: 100%;
+  justify-self: end;
+}
+#settings-dialog .settings-section:has(#theme-mode) .today-border-controls {
+  width: 188px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px;
+  gap: 8px;
+  justify-self: end;
+}
+#settings-dialog .settings-section:has(#theme-mode) .today-border-controls #today-border-width {
+  width: 100%;
+  min-width: 0;
+}
+#settings-dialog .settings-section:has(#theme-mode) .today-border-controls #today-border-color {
+  width: 54px;
+  height: 40px;
+}
+@media(max-width:390px) {
+  #settings-dialog .settings-section:has(#theme-mode) .setting-row {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 50%);
+    gap: 8px;
+  }
+  #settings-dialog .settings-section:has(#theme-mode) .today-border-controls,
+  #settings-dialog .settings-section:has(#theme-mode) #theme-mode {width:100%;}
+}
+/* V0.9.9 : bouton SQLite identique au bouton de synchronisation */
+#settings-dialog #backup-panel .backup-actions{justify-content:flex-start}
+#settings-dialog #backup-panel #backup-now{width:auto;max-width:100%;min-height:0}

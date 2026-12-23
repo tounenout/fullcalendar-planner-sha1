@@ -1,0 +1,44 @@
+name: Couverture Python - v0.9.8.1
+on:
+  push:
+  pull_request:
+jobs:
+  python-coverage:
+    name: Couverture backend Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.15.3'
+      - name: Installer coverage.py
+        run: python -m pip install 'coverage>=7,<8'
+      - name: Executer les tests Python avec mesure de couverture
+        run: |
+          set -o pipefail
+          python -m coverage run --branch --source=backend -m unittest discover -s tests -p 'test*.py' -v 2>&1 | tee python-tests.log
+          if ! grep -Eq 'Ran [1-9][0-9]* tests?' python-tests.log; then
+            echo 'ERREUR: aucun test unittest detecte. Verifier la commande de decouverte dans le workflow.'
+            exit 1
+          fi
+      - name: Rapport de couverture
+        if: always()
+        run: |
+          if test -f .coverage; then
+            python -m coverage report -m | tee python-coverage.txt
+            python -m coverage html -d htmlcov
+            python -m coverage xml -o coverage.xml
+          else
+            echo 'Pas de donnees de couverture : les tests ne se sont pas executes.' | tee python-coverage.txt
+          fi
+      - name: Archiver le rapport HTML
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: couverture-python-v0.9.8.1
+          path: |
+            htmlcov/
+            python-coverage.txt
+            python-tests.log
+            coverage.xml
+          if-no-files-found: warn

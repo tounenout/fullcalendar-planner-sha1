@@ -1,0 +1,95 @@
+.multi-school-controls{padding:14px 0;border-bottom:1px solid var(--border)}
+.multi-school-controls h4{margin:0 0 7px}
+.multi-school-checks{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.multi-school-checks label{display:inline-flex;align-items:center;gap:5px}
+.multi-school-controls input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary)}
+.multi-school-controls input[type=color]{vertical-align:middle;width:52px;height:35px}
+.multi-school-legend{display:inline-flex;flex-wrap:wrap;gap:12px;align-items:center}
+.multi-school-legend-item{display:inline-flex;align-items:center;gap:6px}
+#calendar .multi-school-day{background:var(--day-custom-bg)!important}
+#calendar .multi-school-day a:not(.fc-event){color:var(--day-text-color)!important}
+:root.school-hidden #calendar .multi-school-day{background:var(--day)!important}
+#school-panel .school-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+#school-panel .school-row span{flex:1 1 220px;font-size:.83rem}
+#school-panel .school-add{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+#school-panel .school-add label{display:flex;flex-direction:column;gap:4px;flex:1 1 110px}
+#school-panel .school-add>input{flex:1 1 150px}
+#school-panel h4{margin:18px 0 8px}
+#school-panel .school-preview{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 16px}
+#school-panel .school-preview .multi-school-legend-item{font-size:.82rem}
+
+/* V0.9.6.1 : panneau de priorités et boutons alignés. */
+
+.priority-panel h3 { margin-bottom: 12px; }
+.priority-row { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:7px 0;border-bottom:1px solid var(--border); }
+.priority-row:last-child { border-bottom:0; }
+.priority-label { min-width:0;font-weight:650; }
+.priority-actions { display:flex;gap:7px;align-items:center; }
+.priority-actions button { width:36px;height:36px;padding:0;display:grid;place-items:center; }
+.priority-actions button:disabled { opacity:.35;cursor:not-allowed; }
+
+/* V0.9.6.5 : saisie manuelle sur deux lignes, sans changement métier. */
+#school-panel .school-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  column-gap: 8px;
+  row-gap: 10px;
+  align-items: end;
+}
+#school-panel .school-add > * { min-width: 0; }
+#school-panel .school-add > label { flex: initial; }
+#school-panel .school-add > label:nth-child(1) { grid-column: 1; grid-row: 1; }
+#school-panel .school-add > #school-name { grid-column: 2 / 4; grid-row: 1; width: 100%; flex: initial; }
+#school-panel .school-add > label:nth-child(3) { grid-column: 1; grid-row: 2; }
+#school-panel .school-add > label:nth-child(4) { grid-column: 2; grid-row: 2; }
+#school-panel .school-add > #school-add { grid-column: 3; grid-row: 2; align-self: end; white-space: nowrap; }
+#school-panel .school-add input[type="date"] { width: 100%; min-width: 0; }
+
+/* V0.9.7.6 : lisibilite du panneau Vacances scolaires */
+#school-panel .school-zones-title {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+#school-panel #school-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 8px 0 14px;
+}
+#school-panel #school-checks label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#school-panel #school-checks input[type="checkbox"],
+#school-panel #school-auto {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+}
+#school-panel label[for="school-auto"] {
+  white-space: nowrap;
+  font-size: clamp(.79rem, 2.5vw, 1rem);
+}
+#school-panel .setting-row:has(#school-auto) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* V0.9.9 : actions compactes et alignement a droite */
+#school-panel #school-manual-list .school-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#school-panel #school-manual-list .school-row > span:first-child{min-width:0;overflow-wrap:anywhere;flex:none}
+#school-panel #school-manual-list .school-manual-actions{display:flex;flex:none;gap:5px;justify-content:flex-end;align-items:center}
+#school-panel #school-manual-list .school-icon-button{width:34px;height:34px;min-width:34px;padding:0;display:grid;place-items:center}
+#school-panel #school-manual-list .school-icon-button svg{display:block}

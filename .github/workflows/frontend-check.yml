@@ -1,0 +1,14 @@
+name: Frontend JavaScript checks
+on:
+  push:
+  pull_request:
+jobs:
+  Frontend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+      - name: Verify frontend syntax and assets
+        run: node --test tests/frontend-smoke.test.mjs
