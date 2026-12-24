@@ -6,16 +6,26 @@ const css = `
 #school-panel .planner-school-card > :first-child{margin-top:0;}
 #school-panel .planner-school-sync-heading{margin:0 0 10px;font-size:1rem;}
 #school-panel .planner-school-card .setting-row{margin-top:8px;}
+#backup-panel.planner-backup-split{display:flex;flex-direction:column;gap:12px;}
+#backup-panel .planner-backup-card{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--dialog);min-width:0;}
+#backup-panel .planner-backup-card h4{margin:0 0 12px;font-size:1rem;}
+#backup-panel .planner-backup-card .setting-row:first-of-type{margin-top:0;}
+#backup-panel .planner-backup-card .backup-restore{border:0;padding:0;margin:0;}
+#backup-panel .planner-backup-card .backup-restore > h4{display:none;}
+#backup-panel .planner-backup-card .backup-actions{display:flex;justify-content:flex-end;margin:8px 0 0;}
+#backup-panel .planner-backup-card #backup-now{width:224px;max-width:100%;}
+#backup-panel #backup-status{display:none;}
+#backup-panel .planner-backup-info{white-space:pre-line;margin:0;}
 #backup-files .planner-backup-row{display:grid!important;grid-template-columns:minmax(0,1fr) 108px 108px!important;gap:8px;align-items:center;}
 #backup-files .planner-backup-row span{min-width:0;overflow-wrap:anywhere;}
 #backup-files .planner-backup-row button{width:108px;max-width:100%;padding:8px 5px;font-size:.84rem;}
-#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:8px;align-items:center;min-width:0;margin-top:10px;}
+#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:8px;align-items:center;min-width:0;margin-top:10px;}
 #settings-dialog .planner-import-row #backup-import{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);}
 #settings-dialog .planner-import-picker{display:flex;align-items:center;gap:8px;min-width:0;width:min(100%,288px);min-height:40px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--dialog);cursor:pointer;}
 #settings-dialog .planner-import-picker:focus-within{outline:2px solid currentColor;outline-offset:2px;}
 #settings-dialog .planner-import-choose{flex:none;background:var(--border);border-radius:4px;padding:5px 8px;font-size:.8rem;}
 #settings-dialog .planner-import-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;min-width:0;}
-#settings-dialog .planner-import-row #backup-import-go{width:224px;max-width:100%;min-height:40px;padding:8px 6px;font-size:.82rem;white-space:nowrap;}
+#settings-dialog .planner-import-row #backup-import-go{width:232px;max-width:100%;min-height:40px;padding:8px 6px;font-size:.82rem;white-space:nowrap;}
 @media(max-width:720px){#backup-files .planner-backup-row{grid-template-columns:minmax(0,1fr) 86px 86px!important;}#backup-files .planner-backup-row button{width:86px;font-size:.75rem;}#settings-dialog .planner-import-row{grid-template-columns:minmax(0,1fr);}#settings-dialog .planner-import-row #backup-import-go{width:100%;}#settings-dialog .planner-import-picker{width:100%;}}
 @media(max-width:440px){#backup-files .planner-backup-row{grid-template-columns:1fr 1fr!important;}#backup-files .planner-backup-row span{grid-column:1/-1;}#backup-files .planner-backup-row button{width:100%;}}
 `;
@@ -27,7 +37,6 @@ function polishSchool() {
   const school = $('school-panel');
   const auto = $('school-auto')?.closest('.setting-row');
   if (!school || !auto || school.classList.contains('planner-school-split')) return;
-  // Le trait de séparation se situe après l'aperçu des couleurs.
   const first = document.createElement('section');
   const second = document.createElement('section');
   first.className = second.className = 'planner-school-card';
@@ -62,12 +71,53 @@ function polishImport() {
   const name = document.createElement('span');
   name.className = 'planner-import-name';
   name.textContent = 'Aucun fichier sélectionné';
-  const refreshName = () => { name.textContent = input.files?.[0]?.name || 'Aucun fichier sélectionné'; };
-  input.addEventListener('change', refreshName);
+  input.addEventListener('change', () => { name.textContent = input.files?.[0]?.name || 'Aucun fichier sélectionné'; });
   picker.append(input, choose, name);
   row.append(picker, button);
   button.textContent = 'Restaurer le fichier';
   button.title = 'Restaurer le fichier sélectionné';
+}
+
+function polishBackupSections() {
+  const panel = $('backup-panel');
+  const status = $('backup-status');
+  const actions = panel?.querySelector('.backup-actions');
+  const restore = panel?.querySelector('.backup-restore');
+  if (!panel || !status || !actions || !restore || panel.classList.contains('planner-backup-split')) return;
+  const makeCard = (title) => {
+    const card = document.createElement('section');
+    card.className = 'planner-backup-card';
+    const heading = document.createElement('h4');
+    heading.textContent = title;
+    card.append(heading);
+    return card;
+  };
+  const active = makeCard('Base active');
+  const config = makeCard('Paramétrage');
+  const backups = makeCard('Sauvegardes');
+  const restoration = makeCard('Restauration');
+  const originText = document.createElement('p');
+  const backupText = document.createElement('p');
+  originText.className = backupText.className = 'muted planner-backup-info';
+  active.append(originText);
+  backups.append(backupText, actions);
+  for (const id of ['backup-frequency', 'backup-weekday', 'backup-retention']) {
+    const row = $(id)?.closest('.setting-row');
+    if (row) config.append(row);
+  }
+  restoration.append(restore);
+  const error = $('backup-error');
+  if (error) restoration.append(error);
+  panel.append(active, config, backups, restoration);
+  panel.classList.add('planner-backup-split');
+  // main.js continue de mettre à jour #backup-status ; on répartit seulement son texte.
+  const refresh = () => {
+    const parts = status.textContent.split(/\n\s*\n/);
+    originText.textContent = parts.length > 1 ? parts[0] : status.textContent;
+    backupText.textContent = parts.length > 1 ? parts.slice(1).join('\n\n') : '';
+  };
+  new MutationObserver(refresh).observe(status, {childList:true,characterData:true,subtree:true});
+  refresh();
 }
 
 let busy = false;
@@ -116,6 +166,7 @@ function init() {
   if (about) about.textContent = '⚙️ À propos';
   polishImport();
   polishSchool();
+  polishBackupSections();
   new MutationObserver(polishSchool).observe(form, {childList:true});
   const backups = $('backup-files');
   if (backups) {
