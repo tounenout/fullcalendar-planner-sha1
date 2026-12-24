@@ -33,18 +33,16 @@ jobs:
       - name: Demarrer le backend
         run: |
           PORT=18765 python backend/server.py > /tmp/planner-server.log 2>&1 &
-          backend_url="$(printf '<scrubbed-url-domain>' '127.0.0.1' '18765')"
           for i in $(seq 1 30); do
-            if curl --fail --silent "$backend_url/api/settings" > /dev/null; then break; fi
+            if (echo > /dev/tcp/127.0.0.1/18765) 2>/dev/null; then break; fi
             sleep 1
           done
-          curl --fail --silent "$backend_url/api/settings" > /dev/null || { cat /tmp/planner-server.log; exit 1; }
+          (echo > /dev/tcp/127.0.0.1/18765) 2>/dev/null || { cat /tmp/planner-server.log; exit 1; }
       - name: Demarrer Vite avec relais API
         run: |
           npx vite --config tests/vite.ci.config.mjs > /tmp/planner-vite.log 2>&1 &
-          vite_url="$(printf '<scrubbed-url-domain>' '127.0.0.1' '18766')"
           for i in $(seq 1 30); do
-            if curl --fail --silent "$vite_url" > /dev/null; then exit 0; fi
+            if (echo > /dev/tcp/127.0.0.1/18766) 2>/dev/null; then exit 0; fi
             sleep 1
           done
           cat /tmp/planner-vite.log
