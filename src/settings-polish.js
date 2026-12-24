@@ -1,4 +1,4 @@
-/* Retouches de présentation : les éléments d'origine conservent leurs écouteurs et leurs IDs. */
+/* Ajustements UX, sans modification des gestionnaires métier. */
 const $ = id => document.getElementById(id);
 const css = `
 #school-panel.planner-school-split{background:transparent;border:0;padding:0;box-shadow:none;display:flex;flex-direction:column;gap:14px;}
@@ -12,27 +12,27 @@ const css = `
 #backup-panel .planner-backup-card .setting-row:first-of-type{margin-top:0;}
 #backup-panel .planner-backup-card .backup-restore{border:0;padding:0;margin:0;}
 #backup-panel .planner-backup-card .backup-restore > h4{display:none;}
-#backup-panel .planner-backup-card .backup-actions{display:flex;justify-content:flex-end;margin:8px 0 0;}
-#backup-panel .planner-backup-card #backup-now{width:224px;max-width:100%;}
+#backup-panel .planner-backup-card .backup-actions{display:flex!important;justify-content:flex-end!important;width:100%!important;margin:8px 0 0!important;}
+#backup-panel .planner-backup-card #backup-now{display:block;width:228px;max-width:100%;margin-left:auto!important;margin-right:0!important;}
 #backup-panel #backup-status{display:none;}
 #backup-panel .planner-backup-info{white-space:pre-line;margin:0;}
 #backup-files .planner-backup-row{display:grid!important;grid-template-columns:minmax(0,1fr) 108px 108px!important;gap:8px;align-items:center;}
 #backup-files .planner-backup-row span{min-width:0;overflow-wrap:anywhere;}
 #backup-files .planner-backup-row button{width:108px;max-width:100%;padding:8px 5px;font-size:.84rem;}
-#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:8px;align-items:center;min-width:0;margin-top:10px;}
+#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,1fr) 228px;gap:8px;align-items:center;min-width:0;margin-top:10px;}
 #settings-dialog .planner-import-row #backup-import{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);}
 #settings-dialog .planner-import-picker{display:flex;align-items:center;gap:8px;min-width:0;width:min(100%,288px);min-height:40px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--dialog);cursor:pointer;}
 #settings-dialog .planner-import-picker:focus-within{outline:2px solid currentColor;outline-offset:2px;}
 #settings-dialog .planner-import-choose{flex:none;background:var(--border);border-radius:4px;padding:5px 8px;font-size:.8rem;}
 #settings-dialog .planner-import-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;min-width:0;}
-#settings-dialog .planner-import-row #backup-import-go{width:232px;max-width:100%;min-height:40px;padding:8px 6px;font-size:.82rem;white-space:nowrap;}
+#settings-dialog .planner-import-row #backup-import-go{width:228px;max-width:100%;min-height:40px;padding:8px 6px;font-size:.82rem;white-space:nowrap;}
+#backup-panel .planner-backup-import-label{display:block;margin-bottom:8px;}
 @media(max-width:720px){#backup-files .planner-backup-row{grid-template-columns:minmax(0,1fr) 86px 86px!important;}#backup-files .planner-backup-row button{width:86px;font-size:.75rem;}#settings-dialog .planner-import-row{grid-template-columns:minmax(0,1fr);}#settings-dialog .planner-import-row #backup-import-go{width:100%;}#settings-dialog .planner-import-picker{width:100%;}}
 @media(max-width:440px){#backup-files .planner-backup-row{grid-template-columns:1fr 1fr!important;}#backup-files .planner-backup-row span{grid-column:1/-1;}#backup-files .planner-backup-row button{width:100%;}}
 `;
 const style = document.createElement('style');
 style.textContent = css;
 document.head.append(style);
-
 function polishSchool() {
   const school = $('school-panel');
   const auto = $('school-auto')?.closest('.setting-row');
@@ -54,7 +54,6 @@ function polishSchool() {
   school.append(first, second);
   school.classList.add('planner-school-split');
 }
-
 function polishImport() {
   const input = $('backup-import');
   const button = $('backup-import-go');
@@ -77,14 +76,13 @@ function polishImport() {
   button.textContent = 'Restaurer le fichier';
   button.title = 'Restaurer le fichier sélectionné';
 }
-
 function polishBackupSections() {
   const panel = $('backup-panel');
   const status = $('backup-status');
   const actions = panel?.querySelector('.backup-actions');
   const restore = panel?.querySelector('.backup-restore');
   if (!panel || !status || !actions || !restore || panel.classList.contains('planner-backup-split')) return;
-  const makeCard = (title) => {
+  const makeCard = title => {
     const card = document.createElement('section');
     card.className = 'planner-backup-card';
     const heading = document.createElement('h4');
@@ -96,6 +94,7 @@ function polishBackupSections() {
   const config = makeCard('Paramétrage');
   const backups = makeCard('Sauvegardes');
   const restoration = makeCard('Restauration');
+  const importing = makeCard('Import');
   const originText = document.createElement('p');
   const backupText = document.createElement('p');
   originText.className = backupText.className = 'muted planner-backup-info';
@@ -105,12 +104,20 @@ function polishBackupSections() {
     const row = $(id)?.closest('.setting-row');
     if (row) config.append(row);
   }
-  restoration.append(restore);
+  // Déplacer les nœuds existants préserve les listeners de restauration et d'import.
+  const files = $('backup-files');
+  const fileLabel = restore.querySelector('label[for="backup-import"]');
+  const importRow = restore.querySelector('.planner-import-row');
+  const warning = importRow?.nextElementSibling;
+  if (files) restoration.append(files);
+  if (fileLabel) { fileLabel.classList.add('planner-backup-import-label'); importing.append(fileLabel); }
+  if (importRow) importing.append(importRow);
+  if (warning?.classList.contains('muted')) importing.append(warning);
   const error = $('backup-error');
-  if (error) restoration.append(error);
-  panel.append(active, config, backups, restoration);
+  if (error) importing.append(error);
+  restore.remove();
+  panel.append(active, config, backups, restoration, importing);
   panel.classList.add('planner-backup-split');
-  // main.js continue de mettre à jour #backup-status ; on répartit seulement son texte.
   const refresh = () => {
     const parts = status.textContent.split(/\n\s*\n/);
     originText.textContent = parts.length > 1 ? parts[0] : status.textContent;
@@ -119,7 +126,6 @@ function polishBackupSections() {
   new MutationObserver(refresh).observe(status, {childList:true,characterData:true,subtree:true});
   refresh();
 }
-
 let busy = false;
 async function polishBackups() {
   const host = $('backup-files');
