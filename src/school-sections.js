@@ -1,7 +1,8 @@
 /* Organisation visuelle des vacances scolaires. Les champs et leurs écouteurs sont conservés. */
 const style = document.createElement('style');
 style.textContent = `
-#school-panel.planner-school-split .planner-school-card{min-width:0;}
+/* Même fond que les autres panneaux Paramètres, y compris Calendrier. */
+#school-panel.planner-school-split .planner-school-card{min-width:0;background:var(--surface);}
 #school-panel .planner-school-card h4{margin:0 0 12px;font-size:1rem;}
 #school-panel .planner-school-card .school-zones-title{display:none;}
 #school-panel .planner-school-card .school-periods-title{display:none;}
