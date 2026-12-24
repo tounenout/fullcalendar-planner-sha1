@@ -2,6 +2,7 @@
 const styles = document.createElement('style');
 styles.textContent = `
 #backup-panel.planner-backup-split .planner-backup-card .setting-row{display:grid!important;grid-template-columns:minmax(0,1fr) 228px!important;gap:8px;align-items:center;}
+#backup-panel.planner-backup-split .planner-backup-card .setting-row[hidden]{display:none!important;}
 #backup-panel.planner-backup-split .planner-backup-card .setting-row > select,
 #backup-panel.planner-backup-split .planner-backup-card .setting-row > input{width:228px!important;max-width:100%;justify-self:end;box-sizing:border-box;}
 #backup-panel.planner-backup-split .planner-backup-card .backup-actions{display:flex!important;justify-content:flex-end!important;width:100%!important;}
