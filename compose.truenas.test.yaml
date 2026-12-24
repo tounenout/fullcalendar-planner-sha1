@@ -1,10 +1,10 @@
-# Déploiement parallèle de validation v1.1.2-rc2.
+# Déploiement parallèle de validation v1.1.3.
 # Créer les dossiers hôtes avant installation ; ne jamais monter ceux de la production.
 services:
   fullcalendar-planner-test:
     environment:
       DATA_DIR: /data
-    image: ghcr.io/tounenout/fullcalendar-planner-sha1:v1.1.2-rc2
+    image: ghcr.io/tounenout/fullcalendar-planner-sha1:v1.1.3
     ports:
       - '31002:80'
     pull_policy: always
