@@ -1,35 +1,51 @@
-/* Retouches UX des paramètres, sans modifier les opérations de sauvegarde/restauration. */
+/* Retouches de présentation : les éléments d'origine conservent leurs écouteurs et leurs IDs. */
 const $ = id => document.getElementById(id);
 const css = `
-#school-panel .school-sync-section{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--dialog);}
-#school-panel .school-sync-section h4{margin:0 0 10px;}
-#school-panel .school-sync-section .setting-row{border-bottom:0;}
+#school-panel.planner-school-split{background:transparent;border:0;padding:0;box-shadow:none;display:flex;flex-direction:column;gap:14px;}
+#school-panel .planner-school-card{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--dialog);min-width:0;}
+#school-panel .planner-school-card > :first-child{margin-top:0;}
+#school-panel .planner-school-sync-heading{margin:0 0 10px;font-size:1rem;}
+#school-panel .planner-school-card .setting-row{margin-top:8px;}
 #backup-files .planner-backup-row{display:grid!important;grid-template-columns:minmax(0,1fr) 108px 108px!important;gap:8px;align-items:center;}
 #backup-files .planner-backup-row span{min-width:0;overflow-wrap:anywhere;}
 #backup-files .planner-backup-row button{width:108px;max-width:100%;padding:8px 5px;font-size:.84rem;}
-#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:8px;align-items:center;}
-#settings-dialog .planner-import-row #backup-import{min-width:0;width:100%;}
-#settings-dialog .planner-import-row #backup-import-go{width:224px;max-width:100%;min-height:40px;}
+#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:8px;align-items:center;min-width:0;}
+#settings-dialog .planner-import-row #backup-import{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);}
+#settings-dialog .planner-import-picker{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--dialog);cursor:pointer;}
+#settings-dialog .planner-import-picker:focus-within{outline:2px solid currentColor;outline-offset:2px;}
+#settings-dialog .planner-import-choose{flex:none;background:var(--border);border-radius:4px;padding:5px 8px;font-size:.8rem;}
+#settings-dialog .planner-import-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;min-width:0;}
+#settings-dialog .planner-import-row #backup-import-go{width:224px;max-width:100%;min-height:40px;padding:8px 6px;font-size:.82rem;white-space:nowrap;}
 @media(max-width:720px){#backup-files .planner-backup-row{grid-template-columns:minmax(0,1fr) 86px 86px!important;}#backup-files .planner-backup-row button{width:86px;font-size:.75rem;}#settings-dialog .planner-import-row{grid-template-columns:minmax(0,1fr);}#settings-dialog .planner-import-row #backup-import-go{width:100%;}}
 @media(max-width:440px){#backup-files .planner-backup-row{grid-template-columns:1fr 1fr!important;}#backup-files .planner-backup-row span{grid-column:1/-1;}#backup-files .planner-backup-row button{width:100%;}}
 `;
 const style = document.createElement('style');
 style.textContent = css;
 document.head.append(style);
+
 function polishSchool() {
   const school = $('school-panel');
-  if (!school || school.querySelector('.school-sync-section')) return;
   const auto = $('school-auto')?.closest('.setting-row');
-  const status = $('school-last-sync');
-  const sync = $('school-sync');
-  if (!auto || !status || !sync) return;
-  const section = document.createElement('section');
-  section.className = 'school-sync-section';
-  const title = document.createElement('h4');
-  title.textContent = 'Synchronisation automatique';
-  auto.before(section);
-  section.append(title, auto, status, sync);
+  if (!school || !auto || school.classList.contains('planner-school-split')) return;
+  // Le trait de séparation se situe après l'aperçu des couleurs.
+  const first = document.createElement('section');
+  const second = document.createElement('section');
+  first.className = second.className = 'planner-school-card';
+  first.setAttribute('aria-label', 'Zones et couleurs des vacances scolaires');
+  second.setAttribute('aria-label', 'Synchronisation et périodes scolaires');
+  const nodes = [...school.children];
+  const splitAt = nodes.indexOf(auto);
+  if (splitAt < 1) return;
+  nodes.slice(0, splitAt).forEach(node => first.append(node));
+  nodes.slice(splitAt).forEach(node => second.append(node));
+  const heading = document.createElement('h4');
+  heading.className = 'planner-school-sync-heading';
+  heading.textContent = 'Synchronisation et périodes';
+  second.prepend(heading);
+  school.append(first, second);
+  school.classList.add('planner-school-split');
 }
+
 function polishImport() {
   const input = $('backup-import');
   const button = $('backup-import-go');
@@ -37,8 +53,23 @@ function polishImport() {
   const row = document.createElement('div');
   row.className = 'planner-import-row';
   input.before(row);
-  row.append(input, button);
+  const picker = document.createElement('label');
+  picker.className = 'planner-import-picker';
+  picker.htmlFor = input.id;
+  const choose = document.createElement('span');
+  choose.className = 'planner-import-choose';
+  choose.textContent = 'Choisir un fichier';
+  const name = document.createElement('span');
+  name.className = 'planner-import-name';
+  name.textContent = 'Aucun fichier sélectionné';
+  const refreshName = () => { name.textContent = input.files?.[0]?.name || 'Aucun fichier sélectionné'; };
+  input.addEventListener('change', refreshName);
+  picker.append(input, choose, name);
+  row.append(picker, button);
+  button.textContent = 'Restaurer le fichier';
+  button.title = 'Restaurer le fichier sélectionné';
 }
+
 let busy = false;
 async function polishBackups() {
   const host = $('backup-files');
