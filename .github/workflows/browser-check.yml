@@ -1,7 +1,9 @@
 name: Navigateur Chromium - integration
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
@@ -32,15 +34,15 @@ jobs:
         run: |
           PORT=18765 python backend/server.py > /tmp/planner-server.log 2>&1 &
           for i in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:18765/api/settings > /dev/null; then break; fi
+            if curl --fail --silent http://<scrubbed-url-domain>/api/settings > /dev/null; then break; fi
             sleep 1
           done
-          curl --fail --silent http://127.0.0.1:18765/api/settings > /dev/null || { cat /tmp/planner-server.log; exit 1; }
+          curl --fail --silent http://<scrubbed-url-domain>/api/settings > /dev/null || { cat /tmp/planner-server.log; exit 1; }
       - name: Demarrer Vite avec relais API
         run: |
           npx vite --config tests/vite.ci.config.mjs > /tmp/planner-vite.log 2>&1 &
           for i in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:18766/ > /dev/null; then exit 0; fi
+            if curl --fail --silent http://<scrubbed-url-domain> > /dev/null; then exit 0; fi
             sleep 1
           done
           cat /tmp/planner-vite.log
