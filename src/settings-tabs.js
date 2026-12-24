@@ -1,4 +1,4 @@
-/* Onglets de paramètres : présentation uniquement, API et champs existants conservés. */
+/* v1.1.3 : réorganisation visuelle uniquement, sans changement des champs ni des API. */
 const tabs = [
   ['appearance','🎨 Apparence'], ['calendar','🗓️ Calendrier'],
   ['school','🏖️ Vacances scolaires'], ['categories','🏷️ Types d’événements'],
@@ -13,6 +13,7 @@ function initializeSettingsTabs() {
   nav.className = 'planner-settings-tabs';
   nav.setAttribute('aria-label', 'Rubriques des paramètres');
   nav.setAttribute('role', 'tablist');
+  nav.setAttribute('aria-orientation', 'vertical');
   const panels = new Map();
   let active = 'appearance';
   function activate(key, focus = false) {
@@ -25,9 +26,9 @@ function initializeSettingsTabs() {
       button.setAttribute('aria-selected', String(selected));
       button.tabIndex = selected ? 0 : -1;
     }
-    const button = document.getElementById(`planner-tab-${key}`);
-    button.scrollIntoView({block:'nearest', inline:'nearest'});
-    if (focus) button.focus();
+    const selectedPanel = panels.get(key);
+    selectedPanel.scrollTop = 0;
+    if (focus) document.getElementById(`planner-tab-${key}`).focus();
   }
   for (const [key, label] of tabs) {
     const button = document.createElement('button');
@@ -46,17 +47,18 @@ function initializeSettingsTabs() {
     panel.className = 'planner-settings-panel';
     panel.setAttribute('role', 'tabpanel');
     panel.setAttribute('aria-labelledby', button.id);
+    panel.tabIndex = 0;
     panel.hidden = true;
     panels.set(key, panel);
   }
   const heading = document.getElementById('settings-heading');
   heading.after(nav);
   const error = document.getElementById('settings-error');
-  // Les erreurs globales restent visibles, indépendamment de l'onglet actif.
   error.setAttribute('role', 'alert');
   error.setAttribute('aria-live', 'assertive');
   nav.after(error);
-  for (const panel of panels.values()) form.querySelector('.settings-actions').before(panel);
+  const actions = form.querySelector('.settings-actions');
+  for (const panel of panels.values()) actions.before(panel);
   const general = document.createElement('section');
   general.className = 'settings-section';
   const title = document.createElement('h3');
@@ -69,20 +71,19 @@ function initializeSettingsTabs() {
   note.textContent = 'Les données et les paramètres sont conservés dans SQLite.';
   general.append(title, version, note);
   panels.get('general').append(general);
-  // Le bouton ne réinitialise que les couleurs et l'apparence, pas SQLite ni les catégories.
   const reset = document.getElementById('settings-reset');
   if (reset) {
     reset.textContent = 'Réinitialiser l’apparence et les couleurs';
     reset.title = 'Remet les couleurs du calendrier, le thème et le cadre du jour aux valeurs par défaut. Enregistrer pour appliquer.';
   }
   nav.addEventListener('keydown', event => {
-    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    if (!['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Home','End'].includes(event.key)) return;
     event.preventDefault();
     const keys = [...panels.keys()];
     let next = keys.indexOf(active);
     if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = keys.length - 1;
-    else next = (next + (event.key === 'ArrowRight' ? 1 : -1) + keys.length) % keys.length;
+    else next = (next + (['ArrowDown','ArrowRight'].includes(event.key) ? 1 : -1) + keys.length) % keys.length;
     activate(keys[next], true);
   });
   function classify(section) {
@@ -101,17 +102,14 @@ function initializeSettingsTabs() {
   }
   organize();
   activate('appearance');
-  // Les paramètres scolaires arrivent après le chargement asynchrone de SQLite.
-  const observer = new MutationObserver(organize);
-  observer.observe(form, {childList:true});
-  dialog.addEventListener('close', () => activate('appearance'));
+  new MutationObserver(organize).observe(form, {childList:true});
+  // Mémorisation pendant la session de la page, sans modifier SQLite.
+  dialog.addEventListener('close', () => {});
   function revealError() {
     if (document.getElementById('category-error')?.textContent?.trim()) activate('categories');
     else if (document.getElementById('backup-error')?.textContent?.trim()) activate('backups');
   }
   form.addEventListener('submit', () => setTimeout(revealError, 0));
-  document.getElementById('category-error')?.addEventListener('DOMNodeInserted', revealError);
-  // Observer les messages d'erreur asynchrones, sans modifier leur gestion métier.
   for (const [id, key] of [['category-error','categories'], ['backup-error','backups']]) {
     const node = document.getElementById(id);
     if (!node) continue;
@@ -120,16 +118,27 @@ function initializeSettingsTabs() {
   }
 }
 const css = `
-#settings-dialog{width:min(860px,calc(100% - 24px));max-height:90vh;}
-#settings-dialog .planner-settings-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 1px 10px;scrollbar-width:thin;scroll-snap-type:x proximity;}
-#settings-dialog .planner-settings-tab{flex:0 0 auto;white-space:nowrap;padding:9px 12px;font-size:.88rem;scroll-snap-align:start;}
+#settings-dialog{width:min(960px,calc(100% - 24px));height:85vh;height:85dvh;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:20px;overflow:hidden;}
+#settings-dialog #settings-form{height:100%;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px 16px;}
+#settings-dialog #settings-heading{grid-column:1/-1;grid-row:1;}
+#settings-dialog .planner-settings-tabs{grid-column:1;grid-row:2/4;display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 6px 2px 0;border-right:1px solid var(--border);}
+#settings-dialog .planner-settings-tab{width:100%;text-align:left;white-space:normal;padding:11px 12px;font-size:.9rem;flex:0 0 auto;}
 #settings-dialog .planner-settings-tab[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary);}
-#settings-dialog .planner-settings-panel[hidden]{display:none!important;}
-#settings-dialog .planner-settings-panel{min-height:170px;display:flex;flex-direction:column;gap:12px;}
-#settings-dialog .planner-settings-panel>.settings-section{margin:0;}
+#settings-dialog #settings-error{grid-column:2;grid-row:2;min-height:0;margin:0;}
+#settings-dialog #settings-error:empty{display:none;}
 #settings-dialog #settings-error:not(:empty){padding:9px 12px;border:1px solid currentColor;border-radius:8px;}
-#settings-dialog .settings-actions{z-index:2;}
-@media(max-width:480px){#settings-dialog{padding:14px;}#settings-dialog .planner-settings-tab{font-size:.82rem;padding:8px 10px;}#settings-dialog .settings-actions{bottom:-14px;}}
+#settings-dialog .planner-settings-panel{grid-column:2;grid-row:3;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:2px 8px 8px 2px;}
+#settings-dialog .planner-settings-panel[hidden]{display:none!important;}
+#settings-dialog .planner-settings-panel>.settings-section{margin:0;flex:0 0 auto;}
+#settings-dialog .settings-actions{grid-column:1/-1;grid-row:4;position:static;z-index:2;margin:0;padding:10px 0 0;}
+@media(max-width:640px){
+ #settings-dialog{padding:12px;width:calc(100% - 12px);height:90vh;height:90dvh;}
+ #settings-dialog #settings-form{grid-template-columns:118px minmax(0,1fr);gap:8px;}
+ #settings-dialog .planner-settings-tab{font-size:.78rem;padding:9px 6px;overflow-wrap:anywhere;}
+ #settings-dialog .planner-settings-panel{padding-right:2px;}
+ #settings-dialog .settings-actions{flex-wrap:wrap;gap:6px;}
+ #settings-dialog .settings-actions button{font-size:.8rem;padding:8px;}
+}
 `;
 const style = document.createElement('style');
 style.textContent = css;
