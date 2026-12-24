@@ -1,10 +1,10 @@
-# Déploiement parallèle de validation v1.1.5.
+# Déploiement parallèle de validation v1.2.0.
 # Dossiers de test séparés de la production.
 services:
   fullcalendar-planner-test:
     environment:
       DATA_DIR: /data
-    image: ghcr.io/tounenout/fullcalendar-planner-sha1:v1.1.5
+    image: ghcr.io/tounenout/fullcalendar-planner-sha1:v1.2.0
     ports:
       - '31002:80'
     pull_policy: always

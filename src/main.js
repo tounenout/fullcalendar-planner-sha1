@@ -1,5 +1,8 @@
 import { Calendar } from 'fullcalendar';
 import multiMonthPlugin from 'fullcalendar/multimonth';
+import dayGridPlugin from 'fullcalendar/daygrid';
+import timeGridPlugin from 'fullcalendar/timegrid';
+import listPlugin from 'fullcalendar/list';
 import interactionPlugin from 'fullcalendar/interaction';
 import classicThemePlugin from 'fullcalendar/themes/classic';
 import frLocale from 'fullcalendar/locales/fr';
@@ -90,24 +93,13 @@ function decorateDay(info) {
 }
 function paintDay(cell) {
   const kind = cell.dataset.plannerKind;
-
   if (kind && kind !== 'school') {
     cell.style.setProperty('--day-custom-bg', settings[kind]);
-    cell.style.setProperty(
-      '--day-text-color',
-      preferredTextColor(settings[kind])
-    );
+    cell.style.setProperty('--day-text-color', preferredTextColor(settings[kind]));
   }
-
   if (cell.classList.contains('planner-today')) {
-    cell.style.setProperty(
-      '--today-border-color',
-      settings.todayBorderColor
-    );
-    cell.style.setProperty(
-      '--today-border-width',
-      `${settings.todayBorderWidth}px`
-    );
+    cell.style.setProperty('--today-border-color', settings.todayBorderColor);
+    cell.style.setProperty('--today-border-width', `${settings.todayBorderWidth}px`);
   }
 }
 function refreshAppearance() {
@@ -153,14 +145,11 @@ function openEdit(ev) {
   $('event-heading').textContent='Modifier le bloc';$('event-save').textContent='Enregistrer';$('event-error').textContent='';
   const end=ev.endStr||addDays(ev.startStr,1);
   $('selected-dates').textContent=description(ev.startStr,end);
-  $('event-title').value=ev.title;
   const category=categoryById(ev.extendedProps.category)?.id || categories[0]?.id;
-  $('event-category').value=category;
+  $('event-title').value=ev.title;$('event-category').value=category;
   $('event-start').value=ev.startStr;$('event-end').value=addDays(end,-1);
   $('event-dialog').showModal();
 }
-
-// Types persistants SQLite : aucune liste codée en dur dans l'interface.
 async function refreshCategories() {
   categories = await api('/api/categories');
   fillCategorySelect();
@@ -178,9 +167,7 @@ function fillCategorySelect() {
   }
   if (categories.some(c => c.id === previous)) select.value = previous;
 }
-function categoryError(message) {
-  $('category-error').textContent = message;
-}
+function categoryError(message) { $('category-error').textContent = message; }
 let draftCategories = [];
 function renderCategories() {
   const parent=$('event-colors'); parent.replaceChildren();
@@ -204,7 +191,6 @@ $('category-add').addEventListener('click',()=>{
   const name=$('category-new-name').value.trim();const color=$('category-new-color').value;
   if(!name || name.length>40){categoryError('Nom de type invalide');return;}
   if(draftCategories.some(c=>c.name.trim().toLocaleLowerCase('fr')===name.toLocaleLowerCase('fr'))){categoryError('Nom déjà utilisé');return;}
-  // getRandomValues fonctionne aussi sur une connexion HTTP locale (contrairement à randomUUID).
   const bytes = new Uint8Array(8);
   if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(bytes);
   else { categoryError('Générateur sécurisé indisponible'); return; }
@@ -212,24 +198,27 @@ $('category-add').addEventListener('click',()=>{
   draftCategories.push({id,name,color,usage_count:0});
   $('category-new-name').value='';categoryError('');renderCategories();
 });
+
+// v1.2.0 : vues natives FullCalendar. La semaine est horaire, la liste couvre un mois.
+const viewNames = {multiMonthYear:'Année',dayGridMonth:'Mois',timeGridWeek:'Semaine',listMonth:'Liste'};
 calendar=new Calendar($('calendar'),{
-  plugins:[multiMonthPlugin,interactionPlugin,classicThemePlugin],
+  plugins:[multiMonthPlugin,dayGridPlugin,timeGridPlugin,listPlugin,interactionPlugin,classicThemePlugin],
   initialView:'multiMonthYear',locale:frLocale,firstDay:1,
   multiMonthMaxColumns:3,singleMonthMinWidth:280,
   fixedWeekCount:false,showNonCurrentDates:false,
-  headerToolbar:{left:'prev,next today',center:'title',right:''},
-  buttonText:{today:"Aujourd'hui"},
+  headerToolbar:{left:'prev,next today',center:'title',right:'multiMonthYear,dayGridMonth,timeGridWeek,listMonth'},
+  buttonText:{today:"Aujourd'hui",...viewNames},
+  allDaySlot:true,
   selectable:true,selectMirror:true,editable:true,
   eventStartEditable:true,eventDurationEditable:true,eventResizableFromStart:true,
   dayMaxEvents:2,events:[],
-  // Hooks publics v7 : les classNames nous appartiennent, pas au thème.
   singleMonthHeaderClass:'planner-month-title',
   singleMonthHeaderInnerClass:'planner-month-title-inner',
   dayCellDidMount:decorateDay,
   dayHeaderDidMount(info){info.el.classList.add('planner-weekday-header');},
   dayCellTopInnerClass(info){return info.isToday?'planner-today-number':'';},
-  dateClick(info){openCreate(info.dateStr,addDays(info.dateStr,1));},
-  select(info){openCreate(info.startStr,info.endStr);},
+  dateClick(info){if(info.allDay!==false)openCreate(info.dateStr.slice(0,10),addDays(info.dateStr.slice(0,10),1));},
+  select(info){if(info.allDay!==false)openCreate(info.startStr.slice(0,10),info.endStr.slice(0,10));},
   eventClick(info){info.jsEvent.preventDefault();openEdit(info.event);},
   eventDrop:persistMove,eventResize:persistMove
 });
@@ -242,9 +231,7 @@ $('event-form').addEventListener('submit',async event=>{
   busy=true;
   try {
     await api(currentId?`/api/events/${currentId}`:'/api/events',currentId?'PUT':'POST',payload);
-    await refreshEvents();
-    // Les compteurs dépendent de la base, pas de l'état caché de l'interface.
-    await refreshCategories();
+    await refreshEvents();await refreshCategories();
     $('event-dialog').close();status('Bloc enregistré dans SQLite ✓');
   } catch(err){$('event-error').textContent=`Enregistrement impossible : ${err.message}`;}
   finally {busy=false;}
@@ -254,11 +241,9 @@ $('event-delete').addEventListener('click',async()=>{
   busy=true;
   try {
     await api(`/api/events/${currentId}`,'DELETE');
-    await refreshEvents();
-    await refreshCategories();
+    await refreshEvents();await refreshCategories();
     $('event-dialog').close();status('Bloc supprimé ✓');
-  }
-  catch(err){$('event-error').textContent=err.message;}
+  } catch(err){$('event-error').textContent=err.message;}
   finally{busy=false;}
 });
 $('event-cancel').addEventListener('click',()=>{if(!busy)$('event-dialog').close();});
@@ -336,19 +321,13 @@ $('settings-open').addEventListener('click',async()=>{
   $('today-border-color').value=settings.todayBorderColor;
   $('today-border-width').value=String(settings.todayBorderWidth);
   colorInputs('calendar-colors',calendarKinds);
-  $('settings-error').textContent='';
-  categoryError('');
+  $('settings-error').textContent='';categoryError('');
   try {
-    // Relecture systématique de SQLite à chaque ouverture, sans F5.
     await refreshCategories();
     draftCategories=categories.map(c=>({...c}));
-    renderCategories();
-    await loadBackupSettings();
-    await loadBackupFiles();
+    renderCategories();await loadBackupSettings();await loadBackupFiles();
     $('settings-dialog').showModal();
-  } catch(err) {
-    status(`Impossible d'actualiser les types : ${err.message}`,true);
-  }
+  } catch(err) {status(`Impossible d'actualiser les types : ${err.message}`,true);}
 });
 $('settings-cancel').addEventListener('click',()=>{if(!busy)$('settings-dialog').close();});
 $('settings-reset').addEventListener('click',()=>{
@@ -381,7 +360,7 @@ async function startup() {
     const loaded=await api('/api/settings');
     if(!Object.keys(loaded).length){
       let local={};
-      try {local=JSON.parse(localStorage.getItem(settingsKey)||'{}')||{};}catch{local={};}
+      try{local=JSON.parse(localStorage.getItem(settingsKey)||'{}')||{};}catch{local={};}
       const initial={...defaults};
       for(const kind of Object.keys(baseColors))if(hex(local[kind]))initial[kind]=local[kind];
       if(['light','dark','auto'].includes(local.theme))initial.theme=local.theme;
