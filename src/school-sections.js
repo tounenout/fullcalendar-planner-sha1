@@ -1,4 +1,5 @@
 import './settings-apply.js';
+import './timegrid-hours.js';
 /* Organisation visuelle des vacances scolaires. Les champs et leurs écouteurs sont conservés. */
 const style = document.createElement('style');
 style.textContent = `
