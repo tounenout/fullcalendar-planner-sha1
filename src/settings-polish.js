@@ -63,7 +63,6 @@ async function polishBackups() {
       download.textContent = 'Télécharger';
       download.setAttribute('aria-label', `Télécharger ${name}`);
       download.addEventListener('click', () => {
-        // La route contrôle côté serveur la liste blanche des fichiers autorisés.
         const link = document.createElement('a');
         link.href = '/api/backups/download?name=' + encodeURIComponent(name);
         link.download = name;
@@ -82,6 +81,8 @@ async function polishBackups() {
 function init() {
   const form = $('settings-form');
   if (!form) return;
+  const about = $('planner-tab-general');
+  if (about) about.textContent = '⚙️ À propos';
   polishImport();
   polishSchool();
   new MutationObserver(polishSchool).observe(form, {childList:true});
