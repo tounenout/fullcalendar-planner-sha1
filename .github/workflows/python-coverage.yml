@@ -1,7 +1,9 @@
-name: Couverture Python - v0.9.8.1
+name: Couverture backend Python
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 jobs:
   python-coverage:
     name: Couverture backend Python
@@ -18,7 +20,7 @@ jobs:
           set -o pipefail
           python -m coverage run --branch --source=backend -m unittest discover -s tests -p 'test*.py' -v 2>&1 | tee python-tests.log
           if ! grep -Eq 'Ran [1-9][0-9]* tests?' python-tests.log; then
-            echo 'ERREUR: aucun test unittest detecte. Verifier la commande de decouverte dans le workflow.'
+            echo 'ERREUR: aucun test unittest detecte.'
             exit 1
           fi
       - name: Rapport de couverture
@@ -29,13 +31,13 @@ jobs:
             python -m coverage html -d htmlcov
             python -m coverage xml -o coverage.xml
           else
-            echo 'Pas de donnees de couverture : les tests ne se sont pas executes.' | tee python-coverage.txt
+            echo 'Pas de donnees de couverture.' | tee python-coverage.txt
           fi
       - name: Archiver le rapport HTML
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: couverture-python-v0.9.8.1
+          name: couverture-python
           path: |
             htmlcov/
             python-coverage.txt

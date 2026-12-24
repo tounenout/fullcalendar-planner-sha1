@@ -1,9 +1,8 @@
-name: SQLite preferences checks
+name: SQLite preferences checks (manuel)
 
+# La suite Python complète est déjà exécutée par python-coverage.yml.
+# Conserver cette vérification isolée pour les diagnostics à la demande.
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,8 +14,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-        with:
-              fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v6
         with:

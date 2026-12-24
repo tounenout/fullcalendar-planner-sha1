@@ -1,7 +1,9 @@
 name: Frontend JavaScript checks
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 jobs:
   Frontend-check:
     runs-on: ubuntu-latest
