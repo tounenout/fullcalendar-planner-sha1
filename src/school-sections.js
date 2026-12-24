@@ -9,6 +9,9 @@ style.textContent = `
 #school-panel .planner-school-card .school-periods-list{min-width:0;}
 #school-panel .planner-school-card .school-add{margin-top:12px;}
 #school-panel #school-periods{display:none!important;}
+/* Les titres des cartes remplacent les sous-titres répétés. */
+#school-panel .planner-school-card.school-sync-card > h4{display:none;}
+#school-panel .planner-school-card .school-periods-list > h5{display:none;}
 `;
 document.head.append(style);
 
@@ -34,7 +37,8 @@ function organiseSchool() {
   const zones = makeSchoolCard('Zones à afficher');
   const colors = makeSchoolCard('Couleur de base et couleurs des zones');
   const sync = makeSchoolCard('Synchronisation automatique');
-  const official = makeSchoolCard('Périodes officielles');
+  sync.classList.add('school-sync-card');
+  const official = makeSchoolCard('Périodes officielles à venir');
   const manual = makeSchoolCard('Périodes manuelles');
   const checks = get('school-checks');
   if (checks) zones.append(checks);
@@ -60,8 +64,7 @@ function organiseSchool() {
   const message = get('school-message');
   if (message) manual.append(message);
 
-  // Le moteur scolaire régénère #school-periods après chaque synchronisation ou édition.
-  // On laisse ce conteneur à sa place et on répartit ses nouveaux enfants après chaque rendu.
+  // Les sous-titres H5 restent dans le DOM pour répartir les périodes correctement.
   function distributePeriods() {
     const nodes = [...periods.children];
     if (!nodes.length) return;
