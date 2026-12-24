@@ -9,13 +9,13 @@ const css = `
 #backup-files .planner-backup-row{display:grid!important;grid-template-columns:minmax(0,1fr) 108px 108px!important;gap:8px;align-items:center;}
 #backup-files .planner-backup-row span{min-width:0;overflow-wrap:anywhere;}
 #backup-files .planner-backup-row button{width:108px;max-width:100%;padding:8px 5px;font-size:.84rem;}
-#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:8px;align-items:center;min-width:0;}
+#settings-dialog .planner-import-row{display:grid;grid-template-columns:minmax(0,320px) 200px;gap:8px;align-items:center;justify-content:start;min-width:0;margin-top:10px;}
 #settings-dialog .planner-import-row #backup-import{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);}
 #settings-dialog .planner-import-picker{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--dialog);cursor:pointer;}
 #settings-dialog .planner-import-picker:focus-within{outline:2px solid currentColor;outline-offset:2px;}
 #settings-dialog .planner-import-choose{flex:none;background:var(--border);border-radius:4px;padding:5px 8px;font-size:.8rem;}
 #settings-dialog .planner-import-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem;min-width:0;}
-#settings-dialog .planner-import-row #backup-import-go{width:224px;max-width:100%;min-height:40px;padding:8px 6px;font-size:.82rem;white-space:nowrap;}
+#settings-dialog .planner-import-row #backup-import-go{width:200px;max-width:100%;min-height:40px;padding:8px 6px;font-size:.82rem;white-space:nowrap;}
 @media(max-width:720px){#backup-files .planner-backup-row{grid-template-columns:minmax(0,1fr) 86px 86px!important;}#backup-files .planner-backup-row button{width:86px;font-size:.75rem;}#settings-dialog .planner-import-row{grid-template-columns:minmax(0,1fr);}#settings-dialog .planner-import-row #backup-import-go{width:100%;}}
 @media(max-width:440px){#backup-files .planner-backup-row{grid-template-columns:1fr 1fr!important;}#backup-files .planner-backup-row span{grid-column:1/-1;}#backup-files .planner-backup-row button{width:100%;}}
 `;
