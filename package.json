@@ -1,6 +1,6 @@
 {
   "name": "fullcalendar-planner",
-  "version": "1.2.0",
+  "version": "1.2.0-rc5",
   "type": "module",
   "private": true,
   "scripts": {
