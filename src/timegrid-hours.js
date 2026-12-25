@@ -1,40 +1,27 @@
-/* Contraste des heures en vue Semaine/Jour avec le thème Classic v7.
-   Le thème génère des classes fc-classic-* plutôt que fc-timegrid-slot-label. */
+/* Axe horaire : styles fondés sur l'attribut data-time observé dans le DOM.
+   Les classes fc-classic-* changent et ne doivent pas servir de sélecteur stable. */
 const hourStyles = document.createElement('style');
 hourStyles.textContent = `
 #calendar .fc-timegrid-axis,
 #calendar .fc-timegrid-slot-label,
-#calendar .fc-timegrid-slot-label-frame,
-#calendar .fc-timegrid-slot-label-cushion {
-  min-width: 64px;
+#calendar .fc-timegrid-slot-label-frame {
   background: var(--surface) !important;
   color: var(--text) !important;
-  -webkit-text-fill-color: var(--text) !important;
   border-color: var(--border) !important;
 }
-#calendar .fc-timegrid-slot-label *,
-#calendar .fc-timegrid-axis * {
-  background: transparent !important;
-  color: var(--text) !important;
-  -webkit-text-fill-color: var(--text) !important;
-}
-/* Élément exact constaté dans le DOM de TrueNAS : 13 h.
-   Ne pas viser les autres éléments fc-classic isolément. */
-#calendar .fc-classic-rVY.fc-classic-cJ3.fc-classic-vQz {
+/* L'élément portant l'heure est imbriqué dans le conteneur data-time. */
+#calendar [data-time] > div > div,
+#calendar [data-time] > div > div *,
+#calendar .fc-timegrid-slot-label-cushion {
   color: var(--text) !important;
   -webkit-text-fill-color: var(--text) !important;
   background: transparent !important;
   text-shadow: none !important;
 }
-:root[data-theme="dark"] #calendar .fc-classic-rVY.fc-classic-cJ3.fc-classic-vQz {
+:root[data-theme="dark"] #calendar [data-time] > div > div,
+:root[data-theme="dark"] #calendar [data-time] > div > div * {
   color: #e9f0fa !important;
   -webkit-text-fill-color: #e9f0fa !important;
-}
-#calendar .fc-timegrid-slot-label-cushion {
-  display: inline-block;
-  padding-inline: 8px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 #calendar .fc-timegrid-slot-lane { border-color: var(--border) !important; }
 `;
